@@ -1,0 +1,611 @@
+<title>Revisor de Smart Contracts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: bancada de revisão — entrada (código + opções) no topo; resultado abaixo em ordem de leitura: resumo, pontos violados, diagramas, parecer do Claude, funções */
+:root {
+  --bg: #ECF1F6;
+  --surface: #FFFFFF;
+  --surface-2: #F5F8FB;
+  --ink: #13202E;
+  --muted: #536476;
+  --line: #CCDAE7;
+  --accent: #2463A8;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCE9F7;
+  --alto: #B8312A; --alto-soft: #FBE4E1;
+  --medio: #8A5A00; --medio-soft: #FFF0CF;
+  --baixo: #4E5D6C; --baixo-soft: #E8EDF2;
+  --ok: #1F7A45; --ok-soft: #E0F2E7;
+  --plate: #FFFFFF; --plate-line: #D5DFE9; --plate-ink: #1E2A36; --plate-soft: #F3F6F9;
+  --code-bg: #0F1821; --code-fg: #D8E3ED; --code-dim: #6F8396;
+  --drop: #F4F8FC;
+  --font-display: 'Montserrat', 'Arial Black', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1219; --surface: #111C27; --surface-2: #162331; --ink: #E3EBF3; --muted: #93A4B5; --line: #233344;
+    --accent: #7FB2EA; --accent-ink: #0A1219; --accent-soft: #15304B;
+    --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E8BE5A; --medio-soft: #33280F; --baixo: #A9B7C4; --baixo-soft: #1D2A37;
+    --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4B5D; --code-bg: #070D13; --drop: #0F1A24;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1219; --surface: #111C27; --surface-2: #162331; --ink: #E3EBF3; --muted: #93A4B5; --line: #233344;
+  --accent: #7FB2EA; --accent-ink: #0A1219; --accent-soft: #15304B;
+  --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E8BE5A; --medio-soft: #33280F; --baixo: #A9B7C4; --baixo-soft: #1D2A37;
+  --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4B5D; --code-bg: #070D13; --drop: #0F1A24;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 26px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; letter-spacing: -0.015em; line-height: 1.05; }
+h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: .88em; }
+.eyebrow { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 8px; }
+.lead { color: var(--muted); max-width: 72ch; font-size: 1.03rem; }
+.privacidade { font-size: .86rem; color: var(--muted); }
+
+/* entrada */
+.entrada { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 900px) { .entrada { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.zona { position: relative; border: 2px dashed var(--line); border-radius: 12px; background: var(--drop); transition: border-color .15s, background .15s; }
+.zona.sobre { border-color: var(--accent); background: var(--accent-soft); }
+.zona-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.zona-topo .nome { font-family: var(--font-mono); font-size: .86rem; overflow-wrap: anywhere; }
+.zona-topo .dica { font-size: .84rem; color: var(--muted); }
+textarea { width: 100%; font: 400 .84rem/1.55 var(--font-mono); color: var(--ink); background: transparent; border: 0; padding: 12px; resize: vertical; tab-size: 4; }
+#codigo { min-height: 300px; }
+#termos { min-height: 110px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+label.rot { font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+select, input[type="file"] { font: inherit; color: var(--ink); }
+input.texto { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 320px; }
+select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 .92rem/1.2 var(--font-body); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primario { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 1rem; padding: 11px 18px; }
+.btn.fino { padding: 6px 10px; font-size: .84rem; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* resultado */
+.bloco { display: flex; flex-direction: column; gap: 14px; }
+.resumo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; align-items: center; }
+@media (max-width: 720px) { .resumo { grid-template-columns: minmax(0, 1fr); } }
+.resumo .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.resumo .arq { font: 600 1.05rem var(--font-mono); overflow-wrap: anywhere; }
+.resumo .info { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
+.placar { display: flex; gap: 8px; flex-wrap: wrap; }
+.placar div { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border-radius: 10px; }
+.placar b { font: 800 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.placar span { font-size: .76rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
+.p-alto { background: var(--alto-soft); color: var(--alto); }
+.p-medio { background: var(--medio-soft); color: var(--medio); }
+.p-baixo { background: var(--baixo-soft); color: var(--baixo); }
+.p-ok { background: var(--ok-soft); color: var(--ok); }
+.cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.nota { font-size: .88rem; color: var(--muted); max-width: 80ch; }
+.achados { display: flex; flex-direction: column; gap: 10px; }
+details.achado { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.achado > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; }
+details.achado > summary::-webkit-details-marker { display: none; }
+@media (max-width: 640px) { details.achado > summary { grid-template-columns: auto auto minmax(0, 1fr); } details.achado > summary .onde { grid-column: 1 / -1; } }
+.chip { font: 700 .72rem/1 var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+.chip.tipo { background: var(--accent-soft); color: var(--accent); }
+.titulo-a { font-weight: 600; min-width: 0; }
+.titulo-a .id { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; }
+.onde { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.corpo-a { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.campo-a b { display: block; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+pre.codigo { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font: 400 .8rem/1.6 var(--font-mono); }
+pre.codigo .ln { color: var(--code-dim); display: inline-block; min-width: 3ch; margin-right: 12px; text-align: right; user-select: none; }
+.controles { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.controles li { background: var(--ok-soft); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: .92rem; }
+.controles li b { color: var(--ok); }
+.vazio { color: var(--muted); font-size: .92rem; }
+.contrato-d { display: flex; flex-direction: column; gap: 12px; }
+.pares { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+figure.plate { margin: 0; background: var(--plate); color: var(--plate-ink); border: 1px solid var(--plate-line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+figure.plate figcaption { font: 600 .78rem/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--plate-ink); opacity: .7; }
+.desenho { overflow-x: auto; min-height: 60px; }
+.desenho svg { max-width: none; height: auto; display: block; margin: 0 auto; }
+.leitura { font-size: .93rem; color: var(--plate-ink); background: var(--plate-soft); border-radius: 8px; padding: 8px 10px; }
+pre.mm-src { margin: 0; font: 400 .78rem/1.5 var(--font-mono); white-space: pre; overflow-x: auto; color: var(--plate-ink); }
+details.fonte-mm summary { font-size: .82rem; color: var(--plate-ink); opacity: .75; cursor: pointer; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: var(--muted); }
+.legenda span { display: inline-flex; gap: 6px; align-items: center; }
+.legenda i { width: 13px; height: 13px; border-radius: 3px; border: 2px solid; display: inline-block; }
+.parecer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.parecer .saida { display: flex; flex-direction: column; gap: 12px; }
+.parecer ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.tabela { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; min-width: 640px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+thead th { font: 600 .74rem/1.2 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+td.mono, td .mono { font-family: var(--font-mono); font-size: .82rem; }
+details.mais > summary { cursor: pointer; font-weight: 600; }
+.rodape { font-size: .84rem; color: var(--muted); max-width: 90ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Smart contracts · Código de Defesa do Consumidor · segurança</p>
+    <h1>Revisor de Smart Contracts</h1>
+    <p class="lead">Envie um contrato em Solidity e receba os pontos que podem violar o CDC ou expor o consumidor, cada um com a linha do código, o fundamento e um remédio, além de diagramas de quem pode fazer o quê e para onde vai o dinheiro.</p>
+    <p class="privacidade">A análise automática roda no seu navegador e o código não sai daqui. Só o botão "Pedir parecer completo" envia o código, pelo servidor desta página, ao DeepSeek, um provedor de IA sediado na China. Não envie contratos confidenciais sem autorização do cliente.</p>
+  </header>
+
+  <section class="entrada" aria-label="Contrato a analisar">
+    <div class="col">
+      <div class="zona" id="zona">
+        <div class="zona-topo">
+          <span class="nome" id="nomeArq">Exemplo: IngressoAbusivo.sol</span>
+          <span class="dica">Arraste um arquivo .sol aqui ou cole o código</span>
+        </div>
+        <label class="sr" for="codigo">Código Solidity</label>
+        <textarea id="codigo" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="linha">
+        <label class="btn" for="arquivo">Escolher arquivo .sol</label>
+        <input class="sr" type="file" id="arquivo" accept=".sol,.txt,text/plain">
+        <label class="sr" for="exemplo">Exemplo</label>
+        <select id="exemplo"></select>
+        <button class="btn" id="btnExemplo" type="button">Carregar exemplo</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="campo">
+        <label class="rot" for="quem">Quem pede a análise</label>
+        <select id="quem">
+          <option value="consumidor">Advogado do consumidor</option>
+          <option value="fornecedor">Assessoria do fornecedor</option>
+          <option value="pesquisa">Pesquisa ou ensino</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label class="rot" for="termos">Termos de uso ou oferta (opcional)</label>
+        <textarea id="termos" spellcheck="false" placeholder="Cole aqui os termos de uso ou o texto da oferta para comparar com o código."></textarea>
+        <div class="linha">
+          <label class="btn fino" for="termosArq">Carregar termos (.md ou .txt)</label>
+          <input class="sr" type="file" id="termosArq" accept=".md,.txt,text/plain,text/markdown">
+        </div>
+      </div>
+      <button class="btn primario" id="btnAnalisar" type="button">Analisar contrato</button>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="bloco" id="resultado" aria-label="Resultado" hidden>
+    <div class="resumo">
+      <div class="meta">
+        <span class="arq" id="rArq"></span>
+        <span class="info" id="rInfo"></span>
+        <span class="info mono" id="rHash"></span>
+      </div>
+      <div class="placar" id="placar"></div>
+    </div>
+
+    <div class="bloco">
+      <div class="cab"><h2>Pontos violados</h2><button class="btn fino" id="btnBaixar" type="button">Baixar relatório (.md)</button></div>
+      <p class="nota">Análise automática por padrões da rubrica. Cada ponto é um indício ligado a uma linha do código, a ser confirmado na leitura. O enquadramento usa linguagem condicionada: quem declara nulidade é o juiz.</p>
+      <div class="achados" id="achados"></div>
+      <h3>Controles adequados encontrados</h3>
+      <ul class="controles" id="controles"></ul>
+    </div>
+
+    <div class="bloco">
+      <h2>Diagramas do contrato</h2>
+      <div class="legenda" aria-label="Legenda">
+        <span><i style="background:#FDE2C4;border-color:#B5562E"></i>Fornecedor / dono</span>
+        <span><i style="background:#D6E6FA;border-color:#2463A8"></i>Consumidor</span>
+        <span><i style="background:#F9D3CE;border-color:#C4302A"></i>Poder que pode atingir o consumidor</span>
+        <span><i style="background:#D3F0DD;border-color:#1F7A45"></i>Saída que devolve valor</span>
+        <span><i style="background:#FFF6D6;border-color:#B88A12"></i>Variável ou saldo</span>
+      </div>
+      <div id="diagramas" class="bloco"></div>
+    </div>
+
+    <div class="parecer" aria-labelledby="hParecer">
+      <div class="cab"><h2 id="hParecer">Parecer completo por IA</h2>
+        <div class="linha"><button class="btn primario" id="btnParecer" type="button" hidden>Pedir parecer completo</button><button class="btn" id="btnParar" type="button" hidden>Parar</button></div>
+      </div>
+      <p class="nota" id="parecerNota">Um parecer que confirma ou descarta os indícios acima, compara com os termos de uso e sugere próximos passos conforme quem pede. Feito pelo DeepSeek, leva de um a três minutos.</p>
+      <div class="campo" id="acessoCampo" hidden><label class="rot" for="codigoAcesso">Código de acesso</label><input class="texto" id="codigoAcesso" type="password" autocomplete="off"></div>
+      <p class="status" id="parecerStatus" aria-live="polite"></p>
+      <div class="saida" id="parecerSaida"></div>
+    </div>
+
+    <details class="mais bloco">
+      <summary>Funções, prazos e indícios da extração</summary>
+      <div class="bloco" id="funcoes"></div>
+    </details>
+  </section>
+
+  <p class="rodape">Ferramenta de apoio baseada na skill analise-smart-contracts. Leitura estática do código-fonte, sem compilar nem executar: não é auditoria de segurança completa e não substitui parecer profissional. O CDC pressupõe relação de consumo (arts. 2º e 3º).</p>
+</div>
+
+<script>
+/*@@NUCLEO@@*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var EXEMPLOS = /*@@EXEMPLOS@@*/[];
+  var MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c == null || c === '') return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    return e;
+  }
+  var est = { nome: 'Contrato.sol', bytes: null, analise: null, sha: '', parecer: null, diagramas: [] };
+  var cfg = { ia: false, codigo: false }, ctl = null;
+
+  // ---------------------------------------------------------------- entrada
+  EXEMPLOS.forEach(function (ex, i) { $('exemplo').append(el('option', { value: String(i), text: ex.rotulo })); });
+  function carregarExemplo(i) {
+    var ex = EXEMPLOS[i];
+    $('codigo').value = ex.codigo; est.nome = ex.nome; est.bytes = null;
+    $('termos').value = ex.termos || '';
+    $('quem').value = ex.quem || 'consumidor';
+    $('nomeArq').textContent = 'Exemplo: ' + ex.nome;
+  }
+  $('btnExemplo').addEventListener('click', function () { carregarExemplo(+$('exemplo').value); analisar(); });
+  $('codigo').addEventListener('input', function () { est.bytes = null; });
+  function lerArquivo(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { status('Arquivo grande demais (máximo 2 MB).'); return; }
+    file.arrayBuffer().then(function (buf) {
+      est.bytes = buf; est.nome = file.name || 'Contrato.sol';
+      $('codigo').value = new TextDecoder('utf-8').decode(buf);
+      $('nomeArq').textContent = est.nome;
+      analisar();
+    }).catch(function () { status('Não consegui ler o arquivo. Tente colar o código.'); });
+  }
+  $('arquivo').addEventListener('change', function (e) { lerArquivo(e.target.files[0]); e.target.value = ''; });
+  $('termosArq').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    f.text().then(function (t) { $('termos').value = t; status('Termos carregados: ' + f.name + '. Peça o parecer ao Claude para comparar com o código.'); });
+    e.target.value = '';
+  });
+  var zona = $('zona');
+  ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('sobre'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.remove('sobre'); }); });
+  zona.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) lerArquivo(f); });
+  function status(t) { $('status').textContent = t; }
+
+  // ---------------------------------------------------------------- análise
+  function sha256(buf) {
+    try { return crypto.subtle.digest('SHA-256', buf).then(function (h) { return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }); }
+    catch (e) { return Promise.resolve(''); }
+  }
+  function analisar() {
+    var codigo = $('codigo').value;
+    if (!codigo.trim()) { status('Cole o código ou escolha um arquivo .sol antes de analisar.'); return; }
+    var a;
+    try { a = Nucleo.analisar(est.nome, codigo); } catch (e) { status('Não consegui ler este código como Solidity. Confira se o arquivo está completo.'); return; }
+    var nContratos = a.r.contratos.filter(function (c) { return c.tipo !== 'interface' && c.tipo !== 'library'; }).length;
+    if (!nContratos) { status('Nenhum contrato encontrado. O arquivo tem só interfaces ou bibliotecas, ou não é Solidity.'); return; }
+    est.analise = a; est.parecer = null;
+    $('parecerSaida').replaceChildren(); $('parecerStatus').textContent = '';
+    sha256(est.bytes || new TextEncoder().encode(codigo)).then(function (h) { est.sha = h; $('rHash').textContent = h ? 'SHA-256 ' + h : ''; });
+    renderizar();
+    status('Análise concluída: ' + a.achados.length + ' pontos em ' + nContratos + (nContratos === 1 ? ' contrato.' : ' contratos.'));
+    $('resultado').hidden = false;
+  }
+  $('btnAnalisar').addEventListener('click', analisar);
+
+  // ---------------------------------------------------------------- renderização
+  var RISCO_CLASSE = { alto: 'p-alto', 'médio': 'p-medio', baixo: 'p-baixo' };
+  function cartaoAchado(F, x, abrir) {
+    var l1 = x.linhas[0], l2 = x.linhas[1] || x.linhas[0];
+    var onde = F.nome + ':' + l1 + (l2 > l1 ? '-' + l2 : '');
+    var d = el('details', { class: 'achado' });
+    if (abrir) d.open = true;
+    d.append(el('summary', null, [
+      el('span', { class: 'chip ' + (RISCO_CLASSE[x.risco] || 'p-baixo'), text: x.risco }),
+      el('span', { class: 'chip tipo', text: x.tipo }),
+      el('span', { class: 'titulo-a' }, [el('span', { class: 'id', text: x.id }), x.titulo]),
+      el('span', { class: 'onde', text: onde })
+    ]));
+    var corpo = el('div', { class: 'corpo-a' });
+    function campo(rot, txt) { if (txt) corpo.append(el('div', { class: 'campo-a' }, [el('b', { text: rot }), el('p', { text: txt })])); }
+    campo('O que o código faz', x.fato);
+    var linhas = F.trecho(l1, Math.min(l2, l1 + 11));
+    if (linhas.length && linhas[0].t !== undefined) {
+      var pre = el('pre', { class: 'codigo' });
+      linhas.forEach(function (ln, i) { pre.append(el('span', { class: 'ln', text: String(ln.n) }), (ln.t || '') + (i < linhas.length - 1 ? '\n' : '')); });
+      corpo.append(pre);
+    }
+    campo('Enquadramento', x.enquadramento);
+    campo('Efeito para o consumidor', x.efeito);
+    if (x.remedio) corpo.append(el('div', { class: 'campo-a' }, [el('b', { text: 'Remédio técnico' }), el('pre', { class: 'codigo', text: x.remedio })]));
+    campo('Remédio contratual', x.remedioContratual);
+    d.append(corpo);
+    return d;
+  }
+  function placar(achados) {
+    var n = { alto: 0, 'médio': 0, baixo: 0 };
+    achados.forEach(function (x) { if (n[x.risco] !== undefined) n[x.risco]++; });
+    return [['alto', 'p-alto', 'Alto'], ['médio', 'p-medio', 'Médio'], ['baixo', 'p-baixo', 'Baixo']].map(function (r) {
+      return el('div', { class: r[1] }, [el('b', { text: String(n[r[0]]) }), el('span', { text: r[2] })]);
+    });
+  }
+  function renderizar() {
+    var a = est.analise, F = a.F;
+    var cs = a.r.contratos.filter(function (c) { return c.tipo !== 'interface' && c.tipo !== 'library'; });
+    $('rArq').textContent = F.nome;
+    $('rInfo').textContent = cs.map(function (c) { return c.nome + (c.heranca.length ? ' (herda ' + c.heranca.join(', ') + ')' : ''); }).join(' · ')
+      + ' · ' + F.linhas.length + ' linhas' + (a.r.pragma ? ' · pragma ' + a.r.pragma : '');
+    $('rHash').textContent = '';
+    $('placar').replaceChildren.apply($('placar'), placar(a.achados).concat([el('div', { class: 'p-ok' }, [el('b', { text: String(a.controles.length) }), el('span', { text: 'Controles' })])]));
+    var lista = $('achados'); lista.replaceChildren();
+    if (!a.achados.length) lista.append(el('p', { class: 'vazio', text: 'Nenhum padrão da rubrica foi encontrado automaticamente. Isso não garante que o contrato esteja conforme: peça o parecer ao Claude para uma leitura completa.' }));
+    a.achados.forEach(function (x) { lista.append(cartaoAchado(F, x, x.risco === 'alto')); });
+    var ctrl = $('controles'); ctrl.replaceChildren();
+    if (!a.controles.length) ctrl.append(el('li', { class: 'vazio', text: 'Nenhum controle adequado reconhecido automaticamente.' }));
+    a.controles.forEach(function (c) { ctrl.append(el('li', null, [el('b', { text: c.contrato + ' · ' }), c.texto])); });
+    renderizarDiagramas(cs);
+    renderizarFuncoes(a, cs);
+  }
+
+  // ---------------------------------------------------------------- diagramas
+  var mmEstado = 'carregando', nDiag = 0;
+  function carregarMermaid() {
+    var s = document.createElement('script');
+    s.src = MERMAID_URL; s.async = true;
+    s.onload = function () {
+      try {
+        window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base',
+          themeVariables: { lineColor: '#4A5866', primaryTextColor: '#1E2A36', edgeLabelBackground: '#FFFFFF', fontFamily: 'IBM Plex Sans, Segoe UI, Arial, sans-serif', fontSize: '14px' } });
+        mmEstado = 'ok';
+      } catch (e) { mmEstado = 'erro'; }
+      desenharPendentes();
+    };
+    s.onerror = function () { mmEstado = 'erro'; desenharPendentes(); };
+    document.head.appendChild(s);
+  }
+  function desenhar(alvo, codigo) {
+    if (mmEstado === 'carregando') { alvo.replaceChildren(el('p', { class: 'vazio', text: 'Desenhando…' })); return; }
+    if (mmEstado !== 'ok') { alvo.replaceChildren(el('p', { class: 'vazio', text: 'A biblioteca de diagramas não carregou. O código Mermaid está abaixo e pode ser colado no GitHub ou no VS Code.' })); return; }
+    window.mermaid.render('mm' + (++nDiag), codigo).then(function (r) { alvo.innerHTML = r.svg; })
+      .catch(function () { alvo.replaceChildren(el('p', { class: 'vazio', text: 'Não consegui desenhar este diagrama. O código Mermaid está abaixo.' })); });
+  }
+  function desenharPendentes() { est.diagramas.forEach(function (d) { desenhar(d.alvo, d.codigo); }); }
+  function figura(titulo, codigo, leitura) {
+    var alvo = el('div', { class: 'desenho', role: 'img', 'aria-label': titulo + '. ' + leitura });
+    var fig = el('figure', { class: 'plate' }, [
+      el('figcaption', { text: titulo }), alvo,
+      el('p', { class: 'leitura', text: leitura }),
+      el('details', { class: 'fonte-mm' }, [el('summary', { text: 'Ver código Mermaid' }), el('pre', { class: 'mm-src', text: codigo })])
+    ]);
+    est.diagramas.push({ alvo: alvo, codigo: codigo });
+    desenhar(alvo, codigo);
+    return fig;
+  }
+  function renderizarDiagramas(cs) {
+    var box = $('diagramas'); box.replaceChildren(); est.diagramas = [];
+    cs.forEach(function (c) {
+      var p = Nucleo.diagramaPoderes(c), d = Nucleo.diagramaDinheiro(c);
+      if (!p && !d) return;
+      var bloco = el('div', { class: 'contrato-d' }, [el('h3', { class: 'mono', text: c.nome })]);
+      var pares = el('div', { class: 'pares' });
+      if (p) pares.append(figura('Quem pode fazer o quê', p, Nucleo.leituraPoderes(c)));
+      if (d) pares.append(figura('Para onde vai o dinheiro', d, Nucleo.leituraDinheiro(c)));
+      bloco.append(pares); box.append(bloco);
+    });
+    if (!box.children.length) box.append(el('p', { class: 'vazio', text: 'O contrato não tem funções externas que alterem estado: não há diagrama a desenhar.' }));
+  }
+
+  // ---------------------------------------------------------------- funções e indícios
+  function renderizarFuncoes(a, cs) {
+    var box = $('funcoes'); box.replaceChildren();
+    cs.forEach(function (c) {
+      var t = el('table');
+      t.append(el('thead', null, [el('tr', null, ['Linhas', 'Função', 'Quem chama', 'Na pausa', 'Move valor', 'Altera'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]));
+      var tb = el('tbody');
+      c.funcoes.forEach(function (f) {
+        var inf = f.info || { chamadas: [], escritas: [] };
+        var quem = f.privilegiada ? 'fornecedor/dono' : f.restritaOutra ? 'restrita (verificar)' : f.chamavelExternamente ? 'qualquer pessoa' : 'interna';
+        var move = inf.chamadas.map(function (ch) { return ch.natureza + (ch.paraChamador ? ' → chamador' : ch.paraDono ? ' → dono' : '') + (ch.saldoTotal ? ' (saldo inteiro)' : ''); });
+        var esc = inf.escritas.map(function (e) { return e.v; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+        tb.append(el('tr', null, [
+          el('td', { class: 'mono', text: f.linha + '-' + f.linhaFim }), el('td', { class: 'mono', text: f.nome + '(' + f.parametros + ')' }),
+          el('td', { text: quem }), el('td', { text: f.travadaNaPausa ? 'bloqueada' : '-' }),
+          el('td', { class: 'mono', text: move.join(', ') || '-' }), el('td', { class: 'mono', text: esc.join(', ') || '-' })
+        ]));
+      });
+      t.append(tb);
+      box.append(el('h3', { class: 'mono', text: c.nome }), el('div', { class: 'tabela' }, [t]));
+      var prazos = [];
+      c.estado.forEach(function (v) { if (v.valor && /\b\d[\d_]*\s*(seconds|minutes|hours|days|weeks)\b/.test(v.valor)) prazos.push('l. ' + v.linha + ' ' + v.nome + ' = ' + v.valor); });
+      c.funcoes.forEach(function (f) { if (f.info) f.info.duracoes.forEach(function (d) { prazos.push('l. ' + a.F.linha(d.pos) + ' ' + d.texto); }); });
+      if (prazos.length) box.append(el('p', { class: 'nota' }, ['Prazos no código: ', el('span', { class: 'mono', text: prazos.filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(' · ') })]));
+      if (c.sinais.length) box.append(el('p', { class: 'nota' }, ['Indícios da extração: ', el('span', { class: 'mono', text: c.sinais.map(function (s) { return s.sinal + ' (l. ' + s.linha + ')'; }).join(' · ') })]));
+    });
+  }
+
+  // ---------------------------------------------------------------- parecer por IA (DeepSeek, pelo servidor)
+  function indicios() {
+    var s = [];
+    est.analise.r.contratos.forEach(function (c) { c.sinais.forEach(function (x) { s.push(c.nome + ' · l. ' + x.linha + ' · ' + x.evidencia); }); });
+    return s.slice(0, 100);
+  }
+  function txt(v) { return typeof v === 'string' ? v.trim() : (v == null ? '' : String(v)); }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function normalizarRisco(r) { r = txt(r).toLowerCase(); return r.indexOf('alt') === 0 ? 'alto' : r.indexOf('baix') === 0 ? 'baixo' : 'médio'; }
+  function normalizar(d) {
+    var nC = 0, nS = 0, F = est.analise.F;
+    var achados = arr(d && d.achados).map(function (x) {
+      var tipo = /seg/i.test(txt(x.tipo)) ? 'Segurança' : 'CDC';
+      var m = /(\d+)(?:\s*[-–a]\s*(\d+))?/.exec(txt(x.linhas));
+      var l1 = m ? Math.min(+m[1], F.linhas.length) : 1, l2 = m && m[2] ? Math.min(+m[2], F.linhas.length) : l1;
+      return { id: tipo === 'CDC' ? 'C' + (++nC) : 'S' + (++nS), tipo: tipo, risco: normalizarRisco(x.risco), titulo: txt(x.titulo) || 'Achado', linhas: [l1, Math.max(l1, l2)],
+        fato: txt(x.fato), enquadramento: txt(x.enquadramento), efeito: txt(x.efeito), remedio: txt(x.remedio_tecnico), remedioContratual: txt(x.remedio_contratual) };
+    });
+    var ordem = { alto: 0, 'médio': 1, baixo: 2 };
+    achados.sort(function (a, b) { return ordem[a.risco] - ordem[b.risco]; });
+    return { resumo: txt(d && d.resumo), premissa: txt(d && d.premissa), achados: achados,
+      termos: arr(d && d.termos_x_codigo).map(function (t) { return { promessa: txt(t.promessa), codigo: txt(t.codigo), consequencia: txt(t.consequencia) }; }),
+      controles: arr(d && d.controles_adequados).map(txt).filter(Boolean), passos: arr(d && d.proximos_passos).map(txt).filter(Boolean), fatos: arr(d && d.pontos_de_fato).map(txt).filter(Boolean) };
+  }
+  function listaUl(itens) { var ul = el('ul'); itens.forEach(function (i) { ul.append(el('li', { text: i })); }); return ul; }
+  function renderizarParecer() {
+    var p = est.parecer, F = est.analise.F, box = $('parecerSaida'); box.replaceChildren();
+    if (p.resumo) box.append(el('div', { class: 'campo-a' }, [el('b', { text: 'Resumo' }), el('p', { text: p.resumo })]));
+    if (p.premissa) box.append(el('div', { class: 'campo-a' }, [el('b', { text: 'Premissa' }), el('p', { text: p.premissa })]));
+    box.append(el('div', { class: 'placar' }, placar(p.achados)));
+    var lista = el('div', { class: 'achados' });
+    p.achados.forEach(function (x) { lista.append(cartaoAchado(F, x, x.risco === 'alto')); });
+    box.append(lista);
+    if (p.termos.length) {
+      var t = el('table');
+      t.append(el('thead', null, [el('tr', null, ['Promessa', 'O que o código faz', 'Consequência'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]));
+      var tb = el('tbody'); p.termos.forEach(function (r) { tb.append(el('tr', null, [el('td', { text: r.promessa }), el('td', { text: r.codigo }), el('td', { text: r.consequencia })])); });
+      t.append(tb);
+      box.append(el('h3', { text: 'Termos de uso × código' }), el('div', { class: 'tabela' }, [t]));
+    }
+    if (p.controles.length) box.append(el('h3', { text: 'Controles adequados' }), listaUl(p.controles));
+    if (p.passos.length) box.append(el('h3', { text: 'Próximos passos' }), listaUl(p.passos));
+    if (p.fatos.length) box.append(el('h3', { text: 'Pontos que dependem de fatos' }), listaUl(p.fatos));
+  }
+  function extrairJson(t) {
+    t = String(t || '').trim();
+    try { return JSON.parse(t); } catch (e) { /* tenta os formatos tolerados abaixo */ }
+    var m = /```(?:json)?\s*([\s\S]*?)```/.exec(t);
+    if (m) { try { return JSON.parse(m[1]); } catch (e) { /* segue */ } }
+    var i = t.indexOf('{'), j = t.lastIndexOf('}');
+    if (i >= 0 && j > i) { try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { /* segue */ } }
+    return null;
+  }
+  function falha(msg) { var e = new Error(msg); e.amigavel = true; return e; }
+  function pedirParecer() {
+    if (!cfg.ia || !est.analise) return;
+    if (cfg.codigo && !$('codigoAcesso').value) { $('parecerStatus').textContent = 'Informe o código de acesso.'; $('codigoAcesso').focus(); return; }
+    ctl = new AbortController();
+    $('btnParecer').disabled = true; $('btnParar').hidden = false;
+    $('parecerStatus').textContent = 'Enviando o contrato ao DeepSeek…';
+    $('parecerSaida').replaceChildren();
+    var corpo = { nome: est.analise.F.nome, codigo: est.analise.F.src, quem: $('quem').value, termos: $('termos').value.slice(0, 30000), indicios: indicios(), codigo_acesso: $('codigoAcesso').value || '' };
+    fetch('/api/parecer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: ctl.signal })
+      .then(function (resp) {
+        if (!resp.ok) return resp.json().catch(function () { return {}; }).then(function (j) { throw falha(j.erro || ('O servidor respondeu com erro ' + resp.status + '.')); });
+        var reader = resp.body.getReader(), dec = new TextDecoder(), buf = '', conteudo = '', erro = null;
+        function trata(l) {
+          if (!l.trim()) return;
+          var ev; try { ev = JSON.parse(l); } catch (e) { return; }
+          if (ev.p) $('parecerStatus').textContent = 'O DeepSeek está analisando o contrato… (' + ev.p.toLocaleString('pt-BR') + ' caracteres de raciocínio)';
+          if (ev.c) { conteudo += ev.c; $('parecerStatus').textContent = 'O DeepSeek está escrevendo o parecer… ' + conteudo.length.toLocaleString('pt-BR') + ' caracteres.'; }
+          if (ev.erro) erro = ev.erro;
+        }
+        function passo() {
+          return reader.read().then(function (r) {
+            if (r.done) { trata(buf); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var linhas = buf.split('\n'); buf = linhas.pop();
+            linhas.forEach(trata);
+            return passo();
+          });
+        }
+        return passo().then(function () { if (erro) throw falha(erro); return conteudo; });
+      })
+      .then(function (conteudo) {
+        var d = extrairJson(conteudo);
+        if (!d) throw falha('A resposta veio fora do formato esperado. Tente de novo.');
+        est.parecer = normalizar(d);
+        if (!est.parecer.achados.length && !est.parecer.resumo) throw falha('A resposta veio vazia. Tente de novo.');
+        renderizarParecer();
+        $('parecerStatus').textContent = 'Parecer recebido: ' + est.parecer.achados.length + ' achados. Confira cada linha citada no código antes de usar.';
+      })
+      .catch(function (e) {
+        $('parecerStatus').textContent = (e && e.name === 'AbortError') ? 'Pedido interrompido.' : (e && e.amigavel) ? e.message : 'Não consegui falar com o servidor. Confira a conexão e tente de novo.';
+      })
+      .then(function () { $('btnParecer').disabled = false; $('btnParar').hidden = true; ctl = null; });
+  }
+  $('btnParecer').addEventListener('click', pedirParecer);
+  $('btnParar').addEventListener('click', function () { if (ctl) ctl.abort(); });
+
+  // ---------------------------------------------------------------- relatório
+  function md(s) { return String(s || '').replace(/\r/g, ''); }
+  function blocoAchado(F, x) {
+    var l1 = x.linhas[0], l2 = x.linhas[1] || l1;
+    var trecho = F.trecho(l1, Math.min(l2, l1 + 11)).map(function (ln) { return ln.t; }).join('\n');
+    return ['### ' + x.id + ' · ' + x.titulo + ' · risco ' + x.risco + ' (' + x.tipo + ')', '',
+      '**O que o código faz.** ' + md(x.fato), '', '```solidity', '// ' + F.nome + ':' + l1 + (l2 > l1 ? '-' + l2 : ''), trecho, '```', '',
+      '**Enquadramento.** ' + md(x.enquadramento), '', '**Efeito para o consumidor.** ' + md(x.efeito), '',
+      x.remedio ? '**Remédio técnico.**\n\n```solidity\n' + md(x.remedio) + '\n```\n' : '',
+      x.remedioContratual ? '**Remédio contratual.** ' + md(x.remedioContratual) + '\n' : ''].join('\n');
+  }
+  function relatorio() {
+    var a = est.analise, F = a.F, out = [];
+    out.push('# Parecer: ' + F.nome, '', '| Item | Valor |', '|---|---|', '| Objeto | `' + F.nome + '` · pragma `' + (a.r.pragma || '-') + '` |',
+      '| SHA-256 | `' + (est.sha || '-') + '` |', '| Data | ' + new Date().toLocaleString('pt-BR') + ' |',
+      '| Ferramenta | Revisor de Smart Contracts (análise automática' + (est.parecer ? ' e parecer do DeepSeek' : '') + ') |', '');
+    out.push('## Pontos violados (análise automática)', '');
+    a.achados.forEach(function (x) { out.push(blocoAchado(F, x)); });
+    out.push('## Controles adequados', '');
+    a.controles.forEach(function (c) { out.push('- ' + c.contrato + ': ' + c.texto); });
+    out.push('', '## Diagramas', '');
+    a.r.contratos.forEach(function (c) {
+      if (c.tipo === 'interface' || c.tipo === 'library') return;
+      var p = Nucleo.diagramaPoderes(c), d = Nucleo.diagramaDinheiro(c);
+      if (p) out.push('### ' + c.nome + ' · Quem pode fazer o quê', '', '```mermaid', p, '```', '', Nucleo.leituraPoderes(c), '');
+      if (d) out.push('### ' + c.nome + ' · Para onde vai o dinheiro', '', '```mermaid', d, '```', '', Nucleo.leituraDinheiro(c), '');
+    });
+    if (est.parecer) {
+      var p = est.parecer;
+      out.push('## Parecer do DeepSeek', '', md(p.resumo), '', '**Premissa.** ' + md(p.premissa), '');
+      p.achados.forEach(function (x) { out.push(blocoAchado(F, x)); });
+      if (p.termos.length) { out.push('### Termos de uso × código', '', '| Promessa | O que o código faz | Consequência |', '|---|---|---|'); p.termos.forEach(function (t) { out.push('| ' + [t.promessa, t.codigo, t.consequencia].map(function (s) { return md(s).replace(/\|/g, '/').replace(/\n/g, ' '); }).join(' | ') + ' |'); }); out.push(''); }
+      [['Controles adequados', p.controles], ['Próximos passos', p.passos], ['Pontos que dependem de fatos', p.fatos]].forEach(function (s) { if (s[1].length) { out.push('### ' + s[0], ''); s[1].forEach(function (i) { out.push('- ' + md(i)); }); out.push(''); } });
+    }
+    out.push('## Limitações', '', 'Leitura estática do código-fonte, sem compilar nem executar. Não é auditoria de segurança completa e não substitui parecer profissional. O enquadramento usa linguagem condicionada; o CDC pressupõe relação de consumo (arts. 2º e 3º).');
+    return out.join('\n');
+  }
+  $('btnBaixar').addEventListener('click', function () {
+    if (!est.analise) return;
+    var nome = 'parecer-' + est.analise.F.nome.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-') + '.md';
+    var url = URL.createObjectURL(new Blob([relatorio()], { type: 'text/markdown;charset=utf-8' }));
+    var a = el('a', { href: url, download: nome });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    status('Relatório gerado: ' + nome + '.');
+  });
+
+  // ---------------------------------------------------------------- início
+  carregarMermaid();
+  if (EXEMPLOS.length) { carregarExemplo(0); analisar(); }
+  fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+    cfg = c || cfg;
+    $('btnParecer').hidden = !cfg.ia;
+    $('acessoCampo').hidden = !cfg.codigo;
+    if (!cfg.ia) $('parecerNota').textContent = 'O parecer por IA está desativado neste servidor. A análise automática e os diagramas continuam funcionando.';
+  }).catch(function () {
+    $('parecerNota').textContent = 'Não consegui falar com o servidor. A análise automática e os diagramas continuam funcionando.';
+  });
+})();
+</script>
