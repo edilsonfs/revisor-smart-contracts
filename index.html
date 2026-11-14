@@ -3,51 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161a" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Envie um smart contract em Solidity e receba os pontos que podem violar o CDC ou expor o consumidor, com linha, fundamento, remédio e diagramas.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%232463A8'/%3E%3Crect x='9' y='9' width='14' height='2.5' rx='1' fill='%23fff'/%3E%3Crect x='9' y='14' width='14' height='2.5' rx='1' fill='%23fff'/%3E%3Crect x='9' y='19' width='9' height='2.5' rx='1' fill='%23F2C14E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%23151A21'/%3E%3Crect x='9' y='9' width='14' height='2.5' rx='1' fill='%23fff'/%3E%3Crect x='9' y='14' width='14' height='2.5' rx='1' fill='%23fff'/%3E%3Crect x='9' y='19' width='9' height='2.5' rx='1' fill='%23D3AC52'/%3E%3C/svg%3E">
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } body { margin: 0; } [hidden] { display: none !important; }</style>
 <title>Revisor de Smart Contracts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: bancada de revisão — entrada (código + opções) no topo; resultado abaixo em ordem de leitura: resumo, pontos violados, diagramas, parecer do Claude, funções */
+/* Identidade lexcode.tech: papel, tinta, selo e verde-azulado; Newsreader nos títulos, IBM Plex no texto */
 :root {
-  --bg: #ECF1F6;
-  --surface: #FFFFFF;
-  --surface-2: #F5F8FB;
-  --ink: #13202E;
-  --muted: #536476;
-  --line: #CCDAE7;
-  --accent: #2463A8;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #DCE9F7;
-  --alto: #B8312A; --alto-soft: #FBE4E1;
-  --medio: #8A5A00; --medio-soft: #FFF0CF;
-  --baixo: #4E5D6C; --baixo-soft: #E8EDF2;
+  --bg: #EEF1EF; --surface: #FFFFFF; --surface-2: #F5F7F5; --ink: #151A21; --muted: #5B6560; --line: #CCD3CD;
+  --accent: #0E7A68; --accent-ink: #FFFFFF; --accent-soft: #DCEFEA; --seal: #946A1E; --seal-on-ink: #E6C06A;
+  --alto: #A8322B; --alto-soft: #F8E4E1; --medio: #7C581A; --medio-soft: #F4EBD9; --baixo: #4F5A55; --baixo-soft: #E4E9E5;
   --ok: #1F7A45; --ok-soft: #E0F2E7;
-  --plate: #FFFFFF; --plate-line: #D5DFE9; --plate-ink: #1E2A36; --plate-soft: #F3F6F9;
-  --code-bg: #0F1821; --code-fg: #D8E3ED; --code-dim: #6F8396;
-  --drop: #F4F8FC;
-  --font-display: 'Montserrat', 'Arial Black', Arial, sans-serif;
-  --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  --plate: #FFFFFF; --plate-line: #D5DCD6; --plate-ink: #1E2A36; --plate-soft: #F3F6F4;
+  --code-bg: #12171C; --code-fg: #D8E3ED; --code-dim: #6F8396;
+  --drop: #F6F8F6;
+  --radius: 3px;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0A1219; --surface: #111C27; --surface-2: #162331; --ink: #E3EBF3; --muted: #93A4B5; --line: #233344;
-    --accent: #7FB2EA; --accent-ink: #0A1219; --accent-soft: #15304B;
-    --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E8BE5A; --medio-soft: #33280F; --baixo: #A9B7C4; --baixo-soft: #1D2A37;
-    --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4B5D; --code-bg: #070D13; --drop: #0F1A24;
+    --bg: #12161A; --surface: #1A1F24; --surface-2: #20262C; --ink: #E9ECE7; --muted: #8B948D; --line: #2B3238;
+    --accent: #39D3BA; --accent-ink: #12161A; --accent-soft: #133A34; --seal: #D3AC52; --seal-on-ink: #7C581A;
+    --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E6C06A; --medio-soft: #3A2F14; --baixo: #A9B4AC; --baixo-soft: #232A30;
+    --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4540; --code-bg: #0B0E11; --drop: #161B20;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0A1219; --surface: #111C27; --surface-2: #162331; --ink: #E3EBF3; --muted: #93A4B5; --line: #233344;
-  --accent: #7FB2EA; --accent-ink: #0A1219; --accent-soft: #15304B;
-  --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E8BE5A; --medio-soft: #33280F; --baixo: #A9B7C4; --baixo-soft: #1D2A37;
-  --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4B5D; --code-bg: #070D13; --drop: #0F1A24;
-  color-scheme: dark;
+    --bg: #12161A; --surface: #1A1F24; --surface-2: #20262C; --ink: #E9ECE7; --muted: #8B948D; --line: #2B3238;
+    --accent: #39D3BA; --accent-ink: #12161A; --accent-soft: #133A34; --seal: #D3AC52; --seal-on-ink: #7C581A;
+    --alto: #F2897F; --alto-soft: #3A1B19; --medio: #E6C06A; --medio-soft: #3A2F14; --baixo: #A9B4AC; --baixo-soft: #232A30;
+    --ok: #73CF97; --ok-soft: #11301F; --plate-line: #3A4540; --code-bg: #0B0E11; --drop: #161B20;
+    color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
@@ -59,35 +54,35 @@ body {
 }
 .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
-h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; letter-spacing: -0.015em; line-height: 1.05; }
-h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; }
+h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4.6vw, 3.1rem); font-weight: 600; letter-spacing: -0.012em; line-height: 1.04; }
+h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
 h3 { font-size: 1rem; font-weight: 600; }
 p { margin: 0; }
 code, .mono { font-family: var(--font-mono); font-size: .88em; }
-.eyebrow { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+.eyebrow { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--seal); }
 header { display: flex; flex-direction: column; gap: 8px; }
 .lead { color: var(--muted); max-width: 72ch; font-size: 1.03rem; }
 .privacidade { font-size: .86rem; color: var(--muted); }
 
 /* entrada */
-.entrada { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; }
+.entrada { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; }
 @media (max-width: 900px) { .entrada { grid-template-columns: minmax(0, 1fr); } }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.zona { position: relative; border: 2px dashed var(--line); border-radius: 12px; background: var(--drop); transition: border-color .15s, background .15s; }
+.zona { position: relative; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--drop); transition: border-color .15s, background .15s; }
 .zona.sobre { border-color: var(--accent); background: var(--accent-soft); }
 .zona-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .zona-topo .nome { font-family: var(--font-mono); font-size: .86rem; overflow-wrap: anywhere; }
 .zona-topo .dica { font-size: .84rem; color: var(--muted); }
 textarea { width: 100%; font: 400 .84rem/1.55 var(--font-mono); color: var(--ink); background: transparent; border: 0; padding: 12px; resize: vertical; tab-size: 4; }
 #codigo { min-height: 300px; }
-#termos { min-height: 110px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+#termos { min-height: 110px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
 label.rot { font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 select, input[type="file"] { font: inherit; color: var(--ink); }
-input.texto { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 320px; }
-select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+input.texto { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; max-width: 320px; }
+select { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; }
 .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.btn { font: 600 .92rem/1.2 var(--font-body); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.btn { font: 600 .92rem/1.2 var(--font-body); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 9px 14px; border-radius: var(--radius); cursor: pointer; }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn.primario { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 1rem; padding: 11px 18px; }
@@ -98,14 +93,14 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
 
 /* resultado */
 .bloco { display: flex; flex-direction: column; gap: 14px; }
-.resumo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; align-items: center; }
+.resumo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; align-items: center; }
 @media (max-width: 720px) { .resumo { grid-template-columns: minmax(0, 1fr); } }
 .resumo .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .resumo .arq { font: 600 1.05rem var(--font-mono); overflow-wrap: anywhere; }
 .resumo .info { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
 .placar { display: flex; gap: 8px; flex-wrap: wrap; }
-.placar div { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border-radius: 10px; }
-.placar b { font: 800 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.placar div { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border-radius: var(--radius); }
+.placar b { font: 600 1.7rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .placar span { font-size: .76rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
 .p-alto { background: var(--alto-soft); color: var(--alto); }
 .p-medio { background: var(--medio-soft); color: var(--medio); }
@@ -114,39 +109,39 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-
 .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .nota { font-size: .88rem; color: var(--muted); max-width: 80ch; }
 .achados { display: flex; flex-direction: column; gap: 10px; }
-details.achado { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.achado { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 details.achado > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; }
 details.achado > summary::-webkit-details-marker { display: none; }
 @media (max-width: 640px) { details.achado > summary { grid-template-columns: auto auto minmax(0, 1fr); } details.achado > summary .onde { grid-column: 1 / -1; } }
-.chip { font: 700 .72rem/1 var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+.chip { font: 700 .72rem/1 var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 5px 8px; border-radius: var(--radius); white-space: nowrap; }
 .chip.tipo { background: var(--accent-soft); color: var(--accent); }
 .titulo-a { font-weight: 600; min-width: 0; }
 .titulo-a .id { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; }
 .onde { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
 .corpo-a { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
 .campo-a b { display: block; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
-pre.codigo { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font: 400 .8rem/1.6 var(--font-mono); }
+pre.codigo { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: var(--radius); padding: 10px 12px; overflow-x: auto; font: 400 .8rem/1.6 var(--font-mono); }
 pre.codigo .ln { color: var(--code-dim); display: inline-block; min-width: 3ch; margin-right: 12px; text-align: right; user-select: none; }
 .controles { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.controles li { background: var(--ok-soft); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: .92rem; }
+.controles li { background: var(--ok-soft); color: var(--ink); border-radius: var(--radius); padding: 9px 12px; font-size: .92rem; }
 .controles li b { color: var(--ok); }
 .vazio { color: var(--muted); font-size: .92rem; }
 .contrato-d { display: flex; flex-direction: column; gap: 12px; }
 .pares { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-figure.plate { margin: 0; background: var(--plate); color: var(--plate-ink); border: 1px solid var(--plate-line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+figure.plate { margin: 0; background: var(--plate); color: var(--plate-ink); border: 1px solid var(--plate-line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 figure.plate figcaption { font: 600 .78rem/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--plate-ink); opacity: .7; }
 .desenho { overflow-x: auto; min-height: 60px; }
 .desenho svg { max-width: none; height: auto; display: block; margin: 0 auto; }
-.leitura { font-size: .93rem; color: var(--plate-ink); background: var(--plate-soft); border-radius: 8px; padding: 8px 10px; }
+.leitura { font-size: .93rem; color: var(--plate-ink); background: var(--plate-soft); border-radius: var(--radius); padding: 8px 10px; }
 pre.mm-src { margin: 0; font: 400 .78rem/1.5 var(--font-mono); white-space: pre; overflow-x: auto; color: var(--plate-ink); }
 details.fonte-mm summary { font-size: .82rem; color: var(--plate-ink); opacity: .75; cursor: pointer; }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: var(--muted); }
 .legenda span { display: inline-flex; gap: 6px; align-items: center; }
 .legenda i { width: 13px; height: 13px; border-radius: 3px; border: 2px solid; display: inline-block; }
-.parecer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.parecer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
 .parecer .saida { display: flex; flex-direction: column; gap: 12px; }
 .parecer ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
-.tabela { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tabela { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: .86rem; min-width: 640px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 thead th { font: 600 .74rem/1.2 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
@@ -154,15 +149,75 @@ td.mono, td .mono { font-family: var(--font-mono); font-size: .82rem; }
 details.mais > summary { cursor: pointer; font-weight: 600; }
 .rodape { font-size: .84rem; color: var(--muted); max-width: 90ch; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Laboratório de Smart Contracts: barra, rodapé e glossário (iguais nas duas páginas) */
+.skip { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: -64px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: var(--radius); font: 600 .9rem var(--font-body); text-decoration: none; }
+.skip:focus { top: calc(8px + env(safe-area-inset-top, 0px)); }
+.lab-barra { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.lab-marca { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; color: var(--ink); text-decoration: none; }
+.lab-marca b { font: 600 .8rem/1 var(--font-mono); letter-spacing: .2em; }
+.lab-marca span { font: italic 500 1.15rem/1.2 var(--font-display); color: var(--muted); transition: color .15s ease; }
+.lab-marca:hover span { color: var(--ink); }
+.lab-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.lab-nav a { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; font: 500 .93rem/1.2 var(--font-body); transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+.lab-nav a .art { font: 500 .72rem/1 var(--font-mono); letter-spacing: .04em; color: var(--seal); }
+.lab-nav a:hover { border-color: var(--accent); }
+.lab-nav a:active { transform: translateY(1px); }
+.lab-nav a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lab-nav a[aria-current="page"] .art { color: var(--seal-on-ink); }
+.lab-nav a:focus-visible, .lab-marca:focus-visible, .lab-rodape a:focus-visible, .skip:focus-visible, .glossario a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lab-rodape { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+.lab-rodape p { margin: 0; }
+.lab-rodape a { color: var(--ink); text-underline-offset: 3px; }
+.lab-rodape .lab-assinatura a { font-family: var(--font-mono); color: var(--accent); }
+.glossario dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px; }
+@media (max-width: 720px) { .glossario dl { grid-template-columns: minmax(0, 1fr); } }
+.glossario dl > div { min-width: 0; }
+.glossario dt { font-weight: 600; }
+.glossario dd { margin: 2px 0 0; color: var(--muted); font-size: .92rem; max-width: 62ch; }
+.como-usar { list-style: none; counter-reset: passo; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .94rem; }
+.como-usar li { counter-increment: passo; position: relative; padding-left: 2.2em; max-width: 38ch; }
+.como-usar li::before { content: counter(passo); position: absolute; left: 0; top: .15em; font: 600 .76rem/1 var(--font-mono); color: var(--seal); border: 1px solid var(--seal); border-radius: var(--radius); padding: 3px 6px; }
+[id] { scroll-margin-top: 16px; }
+
+/* Revisor: conteúdo principal, exemplo, legenda de risco e pontes para o Prédio */
+.lab-main { display: flex; flex-direction: column; gap: 26px; }
+.topo { display: flex; flex-direction: column; gap: 10px; }
+.ponte-intro { font-size: .95rem; max-width: 72ch; }
+.ponte-intro a, .ponte-passo a { color: var(--accent); text-underline-offset: 3px; }
+.ponte-passo { font-size: .9rem; padding-top: 2px; }
+.chip-ex { font: 600 .68rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--seal); border: 1px solid var(--seal); border-radius: var(--radius); padding: 3px 6px; vertical-align: middle; margin-left: 6px; }
+.resumo-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.legenda-risco b { font-weight: 600; }
+.r-alto { color: var(--alto); } .r-medio { color: var(--medio); } .r-baixo { color: var(--baixo); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.glossario-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.glossario-box > summary { cursor: pointer; font-weight: 600; }
+.glossario-box[open] > summary { margin-bottom: 14px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <p class="eyebrow">Smart contracts · Código de Defesa do Consumidor · segurança</p>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="lab-barra">
+  <a class="lab-marca" href="https://smart.lexcode.tech/"><b translate="no">LEXCODE</b><span>Laboratório de Smart Contracts</span></a>
+  <nav class="lab-nav" aria-label="Ferramentas do laboratório">
+    <a href="https://smart.lexcode.tech/"><span class="art">Art. 1º</span>Como funciona</a>
+    <a href="https://revisor.lexcode.tech/" aria-current="page"><span class="art">Art. 2º</span>Analisar um contrato</a>
+  </nav>
+</header>
+<main id="conteudo" class="lab-main">
+  <header class="topo">
+    <p class="eyebrow">Art. 2º · Análise de um contrato</p>
     <h1>Revisor de Smart Contracts</h1>
-    <p class="lead">Envie um contrato em Solidity e receba os pontos que podem violar o CDC ou expor o consumidor, cada um com a linha do código, o fundamento e um remédio, além de diagramas de quem pode fazer o quê e para onde vai o dinheiro.</p>
-    <p class="privacidade">A análise automática roda no seu navegador e o código não sai daqui. Só o botão "Pedir parecer completo" envia o código, pelo servidor desta página, ao DeepSeek, um provedor de IA sediado na China. Não envie contratos confidenciais sem autorização do cliente.</p>
+    <p class="lead">Envie um contrato em Solidity e veja as possíveis violações ao CDC e os riscos para o consumidor, cada uma com a linha do código, o fundamento e um remédio, além de diagramas de quem pode fazer o quê e para onde vai o dinheiro.</p>
+    <ol class="como-usar" aria-label="Como usar">
+      <li>Envie o contrato (.sol) ou use um dos exemplos.</li>
+      <li>Leia as possíveis violações e os diagramas.</li>
+      <li>Se precisar, peça o parecer completo por IA.</li>
+    </ol>
+    <p class="ponte-intro">Nunca viu um smart contract por dentro? Comece pelo <a href="https://smart.lexcode.tech/">Art. 1º, Como funciona</a>: o prédio mostra uma transação passo a passo.</p>
+    <p class="privacidade">A análise automática roda no seu navegador e o código não sai daqui. Só o botão “Pedir parecer completo” envia o código, pelo servidor desta página, ao DeepSeek, um provedor de IA sediado na China. Não envie contratos confidenciais sem autorização do cliente.</p>
   </header>
 
   <section class="entrada" aria-label="Contrato a analisar">
@@ -171,9 +226,10 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
         <div class="zona-topo">
           <span class="nome" id="nomeArq">Exemplo: IngressoAbusivo.sol</span>
           <span class="dica">Arraste um arquivo .sol aqui ou cole o código</span>
+          <button class="btn fino" id="btnMeu" type="button">Usar o meu contrato</button>
         </div>
         <label class="sr" for="codigo">Código Solidity</label>
-        <textarea id="codigo" spellcheck="false" autocomplete="off"></textarea>
+        <textarea id="codigo" name="codigo" spellcheck="false" autocomplete="off" placeholder="// Cole aqui o código Solidity do contrato…"></textarea>
       </div>
       <div class="linha">
         <label class="btn" for="arquivo">Escolher arquivo .sol</label>
@@ -194,7 +250,7 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
       </div>
       <div class="campo">
         <label class="rot" for="termos">Termos de uso ou oferta (opcional)</label>
-        <textarea id="termos" spellcheck="false" placeholder="Cole aqui os termos de uso ou o texto da oferta para comparar com o código."></textarea>
+        <textarea id="termos" spellcheck="false" name="termos" placeholder="Cole aqui os termos de uso ou o texto da oferta…"></textarea>
         <div class="linha">
           <label class="btn fino" for="termosArq">Carregar termos (.md ou .txt)</label>
           <input class="sr" type="file" id="termosArq" accept=".md,.txt,text/plain,text/markdown">
@@ -208,19 +264,39 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
   <section class="bloco" id="resultado" aria-label="Resultado" hidden>
     <div class="resumo">
       <div class="meta">
-        <span class="arq" id="rArq"></span>
+        <span class="arq"><span id="rArq"></span><span class="chip-ex" id="rExemplo" hidden>Exemplo do laboratório</span></span>
         <span class="info" id="rInfo"></span>
         <span class="info mono" id="rHash"></span>
       </div>
-      <div class="placar" id="placar"></div>
+      <div class="resumo-acoes"><div class="placar" id="placar"></div><button class="btn" id="btnParecerTopo" type="button" hidden>Pedir parecer completo</button></div>
     </div>
 
     <div class="bloco">
-      <div class="cab"><h2>Pontos violados</h2><button class="btn fino" id="btnBaixar" type="button">Baixar relatório (.md)</button></div>
-      <p class="nota">Análise automática por padrões da rubrica. Cada ponto é um indício ligado a uma linha do código, a ser confirmado na leitura. O enquadramento usa linguagem condicionada: quem declara nulidade é o juiz.</p>
+      <div class="cab"><h2 id="hViolacoes" tabindex="-1">Possíveis violações</h2><button class="btn fino" id="btnBaixar" type="button">Baixar relatório (.md)</button></div>
+      <p class="nota">Análise automática por padrões. Cada ponto é um indício ligado a uma linha do código, a ser confirmado na leitura. O enquadramento usa linguagem condicionada, porque quem declara a nulidade é o juiz.</p>
+      <p class="nota legenda-risco"><b class="r-alto">Alto</b>: pode tirar dinheiro do consumidor ou travar a saída dele, sem freio no código. <b class="r-medio">Médio</b>: o poder existe, com algum freio. <b class="r-baixo">Baixo</b>: boa prática ou informação.</p>
       <div class="achados" id="achados"></div>
       <h3>Controles adequados encontrados</h3>
       <ul class="controles" id="controles"></ul>
+      <details class="glossario-box glossario">
+        <summary>Glossário para quem é do Direito</summary>
+        <dl>
+      <div><dt>Smart contract</dt><dd>Programa publicado na blockchain que executa as regras escritas no código. Se o código permite uma ação, ela executa; se não permite, nenhuma ordem externa a faz executar.</dd></div>
+      <div><dt>Carteira e chave privada</dt><dd>A carteira guarda a chave privada, que funciona como assinatura: quem tem a chave autoriza transações em nome da conta.</dd></div>
+      <div><dt>Transação</dt><dd>Pedido assinado para chamar uma função do contrato, como comprar() ou arrepender().</dd></div>
+      <div><dt>Mempool</dt><dd>Fila da rede onde as transações assinadas esperam até um validador incluí-las num bloco.</dd></div>
+      <div><dt>Nó validador</dt><dd>Computador da rede que executa o código e confirma o resultado. Todos executam o mesmo código e chegam ao mesmo resultado.</dd></div>
+      <div><dt>Transação revertida</dt><dd>Quando uma regra do código não é cumprida, a transação é desfeita e nada muda. Ela fica registrada e a taxa da rede é cobrada mesmo assim.</dd></div>
+      <div><dt>Bloco e hash</dt><dd>O bloco reúne transações; o hash é uma impressão digital do conteúdo. Cada bloco guarda o hash do anterior, então alterar um bloco quebra a cadeia.</dd></div>
+      <div><dt>Taxa da rede (gas)</dt><dd>Valor pago à rede para executar uma transação. Quem chama a função paga, inclusive quando pede um reembolso.</dd></div>
+      <div><dt>Dono do contrato (owner)</dt><dd>Conta com poderes especiais definidos no código, como mudar o preço, pausar ou sacar. Na relação de consumo, costuma ser o fornecedor.</dd></div>
+      <div><dt>Pausa</dt><dd>Função que trava partes do contrato. Pode ser legítima para novas vendas; vira problema quando trava a saída do consumidor.</dd></div>
+      <div><dt>Contrato atualizável</dt><dd>Contrato cujo código o dono pode trocar depois. As regras que valem hoje podem não valer amanhã.</dd></div>
+      <div><dt>Multisig</dt><dd>Conta controlada por várias chaves, que exige mais de uma assinatura para agir. Reduz o risco de um único dono.</dd></div>
+      <div><dt>Reentrância</dt><dd>Falha em que um contrato atacante chama de novo a função de pagamento antes de o saldo ser zerado, levando valores de outras pessoas.</dd></div>
+      <div><dt>Token</dt><dd>Unidade digital emitida por um contrato, como uma moeda estável ou pontos. Aqui, os valores em reais representam um token de teste.</dd></div>
+    </dl>
+      </details>
     </div>
 
     <div class="bloco">
@@ -252,6 +328,11 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
   </section>
 
   <p class="rodape">Ferramenta de apoio baseada na skill analise-smart-contracts. Leitura estática do código-fonte, sem compilar nem executar: não é auditoria de segurança completa e não substitui parecer profissional. O CDC pressupõe relação de consumo (arts. 2º e 3º).</p>
+</main>
+<footer class="lab-rodape">
+  <p>Laboratório de Smart Contracts: <a href="https://smart.lexcode.tech/">Art. 1º Como funciona</a> · <a href="https://revisor.lexcode.tech/">Art. 2º Analisar um contrato</a></p>
+  <p class="lab-assinatura">Desenvolvida por <a href="https://lexcode.tech/#fundador" translate="no">lexcode.tech</a></p>
+</footer>
 </div>
 
 <script>
@@ -947,6 +1028,7 @@ var Nucleo = (function () {
   var EXEMPLOS = [{"rotulo": "Ingressos com cláusulas abusivas", "nome": "IngressoAbusivo.sol", "quem": "fornecedor", "codigo": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/access/Ownable.sol\";\nimport \"@openzeppelin/contracts/utils/Pausable.sol\";\n\n/// @title Venda de ingressos do Festival Aurora\n/// @notice Cada compra registra um ingresso para a carteira do comprador.\ncontract IngressoAbusivo is Ownable, Pausable {\n    uint256 public preco = 0.05 ether;\n    mapping(address => uint256) public ingressos;\n\n    constructor() Ownable(msg.sender) {}\n\n    function comprar() external payable whenNotPaused {\n        require(msg.value == preco, \"valor incorreto\");\n        ingressos[msg.sender] += 1;\n    }\n\n    function transferirIngresso(address para) external whenNotPaused {\n        require(ingressos[msg.sender] > 0, \"sem ingresso\");\n        ingressos[msg.sender] -= 1;\n        ingressos[para] += 1;\n    }\n\n    function alterarPreco(uint256 novo) external onlyOwner {\n        preco = novo;\n    }\n\n    function pausar() external onlyOwner {\n        _pause();\n    }\n\n    function cancelarIngresso(address titular) external onlyOwner {\n        ingressos[titular] = 0;\n    }\n\n    function sacar() external onlyOwner {\n        payable(owner()).transfer(address(this).balance);\n    }\n}\n", "termos": ""}, {"rotulo": "Ingressos revisado + termos de uso", "nome": "IngressoConforme.sol", "quem": "fornecedor", "codigo": "// SPDX-License-Identifier: MIT\npragma solidity 0.8.24;\n\nimport \"@openzeppelin/contracts/access/Ownable.sol\";\nimport \"@openzeppelin/contracts/utils/Pausable.sol\";\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\n/// @title Ingressos do Festival Aurora, versão revisada\ncontract IngressoConforme is Ownable, Pausable, ReentrancyGuard {\n    uint256 public constant PRAZO_ARREPENDIMENTO = 7 days;\n    uint256 public constant AVISO_PRECO = 48 hours;\n\n    struct Compra {\n        uint256 valor;\n        uint256 data;\n        bool devolvida;\n        bool sacada;\n    }\n\n    uint256 public preco = 0.05 ether;\n    uint256 public precoPendente;\n    uint256 public vigenciaPreco;\n    mapping(address => Compra[]) public compras;\n    address[] public compradores;\n\n    event PrecoAgendado(uint256 novo, uint256 vigencia);\n    event Reembolso(address indexed consumidor, uint256 indice, uint256 valor);\n    event Saque(uint256 valor);\n\n    constructor(address dono) Ownable(dono) {}\n\n    function comprar() external payable whenNotPaused {\n        _aplicarPrecoAgendado();\n        require(msg.value == preco, \"valor incorreto\");\n        if (compras[msg.sender].length == 0) compradores.push(msg.sender);\n        compras[msg.sender].push(Compra(msg.value, block.timestamp, false, false));\n    }\n\n    function agendarPreco(uint256 novo) external onlyOwner {\n        precoPendente = novo;\n        vigenciaPreco = block.timestamp + AVISO_PRECO;\n        emit PrecoAgendado(novo, vigenciaPreco);\n    }\n\n    /// @notice Devolve uma compra feita há no máximo 7 dias. Funciona mesmo com as vendas pausadas.\n    function arrepender(uint256 i) external nonReentrant {\n        Compra storage c = compras[msg.sender][i];\n        require(!c.devolvida && !c.sacada, \"ja liquidada\");\n        require(block.timestamp <= c.data + PRAZO_ARREPENDIMENTO, \"prazo expirado\");\n        c.devolvida = true;\n        payable(msg.sender).transfer(c.valor);\n        emit Reembolso(msg.sender, i, c.valor);\n    }\n\n    function pausar() external onlyOwner {\n        _pause();\n    }\n\n    function retomar() external onlyOwner {\n        _unpause();\n    }\n\n    function sacar() external onlyOwner nonReentrant {\n        uint256 total;\n        for (uint256 k = 0; k < compradores.length; k++) {\n            Compra[] storage lista = compras[compradores[k]];\n            for (uint256 j = 0; j < lista.length; j++) {\n                Compra storage c = lista[j];\n                if (!c.devolvida && !c.sacada && block.timestamp > c.data + PRAZO_ARREPENDIMENTO) {\n                    c.sacada = true;\n                    total += c.valor;\n                }\n            }\n        }\n        require(total > 0, \"nada liberado\");\n        (bool ok, ) = payable(owner()).call{value: total}(\"\");\n        require(ok, \"falha no saque\");\n        emit Saque(total);\n    }\n\n    function _aplicarPrecoAgendado() internal {\n        if (precoPendente != 0 && block.timestamp >= vigenciaPreco) {\n            preco = precoPendente;\n            precoPendente = 0;\n        }\n    }\n}\n", "termos": "# Termos de uso · Ingressos Festival Aurora\n\nAo comprar um ingresso pelo nosso site, você concorda com estes termos.\n\n1. **Compra.** O ingresso é registrado na carteira digital usada no pagamento, por meio de um contrato inteligente na rede Polygon.\n\n2. **Desistência.** Você pode desistir da compra em até 14 (quatorze) dias corridos e receber o valor integral de volta.\n\n3. **Reembolso.** Reembolsos são enviados automaticamente para a carteira usada na compra, sem necessidade de nenhuma ação sua.\n\n4. **Preço.** O preço do ingresso é garantido por 30 (trinta) dias a partir do anúncio de qualquer reajuste.\n\n5. **Suspensão das vendas.** Em caso de suspensão das vendas, o reembolso continua disponível.\n\n6. **Responsabilidade.** A organização não se responsabiliza por falhas no contrato inteligente, na rede blockchain ou na carteira do comprador.\n\n7. **Disputas.** Eventuais disputas serão resolvidas exclusivamente por arbitragem na Câmara de Arbitragem Digital Aurora, cuja decisão é final.\n"}, {"rotulo": "Clube de pontos atualizável", "nome": "PontosFidelidade.sol", "quem": "consumidor", "codigo": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\";\nimport \"@openzeppelin/contracts/token/ERC20/IERC20.sol\";\n\n/// @title Clube Mais Pontos\n/// @notice Depósitos em BRLx rendem pontos trocáveis por produtos. O depósito pode ser resgatado a qualquer momento.\ncontract PontosFidelidade is Initializable, OwnableUpgradeable, UUPSUpgradeable {\n    IERC20 public brlx;\n    uint256 public taxaSaqueBps;\n    uint256 public pontosPorReal;\n    mapping(address => uint256) public depositos;\n    mapping(address => uint256) public pontos;\n    mapping(address => bool) public bloqueado;\n    address[] public participantes;\n\n    event Deposito(address indexed participante, uint256 valor);\n\n    function initialize(address token) public initializer {\n        __Ownable_init(msg.sender);\n        __UUPSUpgradeable_init();\n        brlx = IERC20(token);\n        taxaSaqueBps = 100;\n        pontosPorReal = 10;\n    }\n\n    function depositar(uint256 valor) external {\n        require(!bloqueado[msg.sender], \"conta bloqueada\");\n        brlx.transferFrom(msg.sender, address(this), valor);\n        if (depositos[msg.sender] == 0) participantes.push(msg.sender);\n        depositos[msg.sender] += valor;\n        pontos[msg.sender] += valor * pontosPorReal;\n        emit Deposito(msg.sender, valor);\n    }\n\n    function resgatar() external {\n        require(!bloqueado[msg.sender], \"conta bloqueada\");\n        uint256 valor = depositos[msg.sender];\n        uint256 taxa = valor * taxaSaqueBps / 10000;\n        brlx.transfer(msg.sender, valor - taxa);\n        depositos[msg.sender] = 0;\n        pontos[msg.sender] = 0;\n    }\n\n    function trocarPontos(uint256 qtd, uint256 produtoId) external {\n        require(tx.origin == msg.sender, \"somente carteira pessoal\");\n        require(pontos[msg.sender] >= qtd, \"pontos insuficientes\");\n        pontos[msg.sender] -= qtd;\n        // a entrega do produto é feita fora da cadeia pelo backend\n    }\n\n    function definirTaxaSaque(uint256 novaTaxaBps) external onlyOwner {\n        taxaSaqueBps = novaTaxaBps;\n    }\n\n    function definirPontosPorReal(uint256 novo) external onlyOwner {\n        pontosPorReal = novo;\n    }\n\n    function bloquear(address conta) external onlyOwner {\n        bloqueado[conta] = true;\n    }\n\n    function expirarPontos() external onlyOwner {\n        for (uint256 i = 0; i < participantes.length; i++) {\n            pontos[participantes[i]] = 0;\n        }\n    }\n\n    function saqueEmergencia() external onlyOwner {\n        brlx.transfer(owner(), brlx.balanceOf(address(this)));\n    }\n\n    function _authorizeUpgrade(address) internal override onlyOwner {}\n}\n", "termos": ""}];
   var MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
   var $ = function (id) { return document.getElementById(id); };
+  var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -955,7 +1037,7 @@ var Nucleo = (function () {
     (kids || []).forEach(function (c) { if (c == null || c === '') return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
     return e;
   }
-  var est = { nome: 'Contrato.sol', bytes: null, analise: null, sha: '', parecer: null, diagramas: [] };
+  var est = { nome: 'Contrato.sol', bytes: null, analise: null, sha: '', parecer: null, diagramas: [], exemplo: null };
   var cfg = { ia: false, codigo: false }, ctl = null;
 
   // ---------------------------------------------------------------- entrada
@@ -966,17 +1048,25 @@ var Nucleo = (function () {
     $('termos').value = ex.termos || '';
     $('quem').value = ex.quem || 'consumidor';
     $('nomeArq').textContent = 'Exemplo: ' + ex.nome;
+    est.exemplo = i;
   }
-  $('btnExemplo').addEventListener('click', function () { carregarExemplo(+$('exemplo').value); analisar(); });
-  $('codigo').addEventListener('input', function () { est.bytes = null; });
+  $('btnExemplo').addEventListener('click', function () { carregarExemplo(+$('exemplo').value); analisar(true); });
+  $('btnMeu').addEventListener('click', function () {
+    $('codigo').value = ''; $('termos').value = '';
+    est.nome = 'Contrato.sol'; est.bytes = null; est.exemplo = null;
+    $('nomeArq').textContent = 'Seu contrato';
+    $('codigo').focus();
+    status('Cole o código ou arraste um arquivo .sol e clique em Analisar contrato.');
+  });
+  $('codigo').addEventListener('input', function () { est.bytes = null; est.exemplo = null; });
   function lerArquivo(file) {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) { status('Arquivo grande demais (máximo 2 MB).'); return; }
     file.arrayBuffer().then(function (buf) {
-      est.bytes = buf; est.nome = file.name || 'Contrato.sol';
+      est.bytes = buf; est.nome = file.name || 'Contrato.sol'; est.exemplo = null;
       $('codigo').value = new TextDecoder('utf-8').decode(buf);
       $('nomeArq').textContent = est.nome;
-      analisar();
+      analisar(true);
     }).catch(function () { status('Não consegui ler o arquivo. Tente colar o código.'); });
   }
   $('arquivo').addEventListener('change', function (e) { lerArquivo(e.target.files[0]); e.target.value = ''; });
@@ -996,7 +1086,7 @@ var Nucleo = (function () {
     try { return crypto.subtle.digest('SHA-256', buf).then(function (h) { return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }); }
     catch (e) { return Promise.resolve(''); }
   }
-  function analisar() {
+  function analisar(rolar) {
     var codigo = $('codigo').value;
     if (!codigo.trim()) { status('Cole o código ou escolha um arquivo .sol antes de analisar.'); return; }
     var a;
@@ -1009,10 +1099,25 @@ var Nucleo = (function () {
     renderizar();
     status('Análise concluída: ' + a.achados.length + ' pontos em ' + nContratos + (nContratos === 1 ? ' contrato.' : ' contratos.'));
     $('resultado').hidden = false;
+    $('rExemplo').hidden = est.exemplo == null;
+    if (rolar) {
+      $('resultado').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' });
+      $('hViolacoes').focus({ preventScroll: true });
+    }
   }
-  $('btnAnalisar').addEventListener('click', analisar);
+  $('btnAnalisar').addEventListener('click', function () { analisar(true); });
 
   // ---------------------------------------------------------------- renderização
+  var PASSOS = [
+    [/arrepend|reembols|desist|devolu/i, 5, 'o consumidor pede arrependimento'],
+    [/paus/i, 6, 'o fornecedor pausa o contrato'],
+    [/saque|sacar|retira/i, 7, 'o fornecedor tenta sacar tudo'],
+    [/pre[cç]o|taxa|tarifa/i, 2, 'o fornecedor aumenta o preço']
+  ];
+  function passoDoPredio(titulo) {
+    for (var i = 0; i < PASSOS.length; i++) if (PASSOS[i][0].test(titulo)) return { n: PASSOS[i][1], t: PASSOS[i][2] };
+    return null;
+  }
   var RISCO_CLASSE = { alto: 'p-alto', 'médio': 'p-medio', baixo: 'p-baixo' };
   function cartaoAchado(F, x, abrir) {
     var l1 = x.linhas[0], l2 = x.linhas[1] || x.linhas[0];
@@ -1038,6 +1143,8 @@ var Nucleo = (function () {
     campo('Efeito para o consumidor', x.efeito);
     if (x.remedio) corpo.append(el('div', { class: 'campo-a' }, [el('b', { text: 'Remédio técnico' }), el('pre', { class: 'codigo', text: x.remedio })]));
     campo('Remédio contratual', x.remedioContratual);
+    var passo = passoDoPredio(x.titulo);
+    if (passo) corpo.append(el('p', { class: 'ponte-passo' }, [el('a', { href: 'https://smart.lexcode.tech/#passo-' + passo.n, text: 'Ver isso acontecer no Prédio, passo ' + passo.n + ': ' + passo.t + ' →' })]));
     d.append(corpo);
     return d;
   }
@@ -1200,7 +1307,7 @@ var Nucleo = (function () {
     if (!cfg.ia || !est.analise) return;
     if (cfg.codigo && !$('codigoAcesso').value) { $('parecerStatus').textContent = 'Informe o código de acesso.'; $('codigoAcesso').focus(); return; }
     ctl = new AbortController();
-    $('btnParecer').disabled = true; $('btnParar').hidden = false;
+    $('btnParecer').disabled = $('btnParecerTopo').disabled = true; $('btnParar').hidden = false;
     $('parecerStatus').textContent = 'Enviando o contrato ao DeepSeek…';
     $('parecerSaida').replaceChildren();
     var corpo = { nome: est.analise.F.nome, codigo: est.analise.F.src, quem: $('quem').value, termos: $('termos').value.slice(0, 30000), indicios: indicios(), codigo_acesso: $('codigoAcesso').value || '' };
@@ -1237,10 +1344,14 @@ var Nucleo = (function () {
       .catch(function (e) {
         $('parecerStatus').textContent = (e && e.name === 'AbortError') ? 'Pedido interrompido.' : (e && e.amigavel) ? e.message : 'Não consegui falar com o servidor. Confira a conexão e tente de novo.';
       })
-      .then(function () { $('btnParecer').disabled = false; $('btnParar').hidden = true; ctl = null; });
+      .then(function () { $('btnParecer').disabled = $('btnParecerTopo').disabled = false; $('btnParar').hidden = true; ctl = null; });
   }
   $('btnParecer').addEventListener('click', pedirParecer);
   $('btnParar').addEventListener('click', function () { if (ctl) ctl.abort(); });
+  $('btnParecerTopo').addEventListener('click', function () {
+    document.querySelector('.parecer').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' });
+    pedirParecer();
+  });
 
   // ---------------------------------------------------------------- relatório
   function md(s) { return String(s || '').replace(/\r/g, ''); }
@@ -1291,10 +1402,19 @@ var Nucleo = (function () {
 
   // ---------------------------------------------------------------- início
   carregarMermaid();
-  if (EXEMPLOS.length) { carregarExemplo(0); analisar(); }
+  var HASH_EX = { '#exemplo-abusivo': 0, '#exemplo-conforme': 1, '#exemplo-pontos': 2 };
+  function exemploDoHash() {
+    var i = HASH_EX[location.hash];
+    if (i === undefined || !EXEMPLOS[i]) return false;
+    carregarExemplo(i); $('exemplo').value = String(i); analisar(true);
+    return true;
+  }
+  if (!exemploDoHash() && EXEMPLOS.length) { carregarExemplo(0); analisar(); }
+  window.addEventListener('hashchange', exemploDoHash);
   fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
     cfg = c || cfg;
     $('btnParecer').hidden = !cfg.ia;
+    $('btnParecerTopo').hidden = !cfg.ia;
     $('acessoCampo').hidden = !cfg.codigo;
     if (!cfg.ia) $('parecerNota').textContent = 'O parecer por IA está desativado neste servidor. A análise automática e os diagramas continuam funcionando.';
   }).catch(function () {
