@@ -1,7 +1,7 @@
 FROM python:3.12-alpine
 
 WORKDIR /app
-COPY server.py index.html ./
+COPY server.py index.html privacidade.html ./
 
 ENV PORT=8000 PYTHONUNBUFFERED=1
 EXPOSE 8000

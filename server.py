@@ -37,6 +37,8 @@ MAX_CORPO = 400_000
 
 with open(os.path.join(AQUI, "index.html"), "rb") as fh:
     PAGINA = fh.read()
+with open(os.path.join(AQUI, "privacidade.html"), "rb") as fh:
+    PRIVACIDADE = fh.read()
 
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
@@ -191,6 +193,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.enviar(200, "ok\n", "text/plain; charset=utf-8")
         if caminho in ("/", "/index.html"):
             return self.enviar(200, PAGINA, "text/html; charset=utf-8", {"Content-Security-Policy": CSP})
+        if caminho in ("/privacidade", "/privacidade.html"):
+            return self.enviar(200, PRIVACIDADE, "text/html; charset=utf-8", {"Content-Security-Policy": CSP})
         if caminho == "/api/config":
             return self.enviar(200, {"ia": bool(CHAVE), "codigo": bool(CODIGO_ACESSO), "modelo": MODELO, "limite_hora": LIMITE_IP_HORA})
         return self.enviar(404, {"erro": "Página não encontrada."})
