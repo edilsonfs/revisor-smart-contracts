@@ -184,6 +184,25 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
 .glossario-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .glossario-box > summary { cursor: pointer; font-weight: 600; }
 .glossario-box[open] > summary { margin-bottom: 14px; }
+/* video:ini */
+.video-chamada { margin: 6px 0 0; }
+.btn-video { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 500 .95rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.btn-video:hover { border-color: var(--accent); }
+.btn-video:active { transform: translateY(1px); }
+.btn-video:focus-visible, .video-fechar:focus-visible, .video-transcricao summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-video svg { flex: none; color: var(--accent); }
+.btn-video .dur { font: 500 .8rem/1 var(--font-mono); color: var(--muted); }
+.video-dialogo { width: min(1100px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); overflow: auto; }
+.video-dialogo::backdrop { background: rgba(10, 14, 18, .72); }
+.video-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.video-topo h2 { margin: 0; font: 600 1.1rem/1.25 var(--font-display); }
+.video-fechar { flex: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; }
+.video-fechar:hover { border-color: var(--accent); }
+.video-dialogo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.video-transcricao { padding: 12px 16px 16px; font-size: .92rem; color: var(--muted); }
+.video-transcricao summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+.video-transcricao p { max-width: 75ch; margin: 8px 0 0; }
+/* video:fim */
 </style>
 
 <div class="wrap">
@@ -205,6 +224,39 @@ details.mais > summary { cursor: pointer; font-weight: 600; }
       <li>Leia as possíveis violações e os diagramas.</li>
       <li>Se precisar, peça o parecer completo por IA.</li>
     </ol>
+<!-- video:ini -->
+    <p class="video-chamada"><button type="button" class="btn-video" data-abrir-video><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13l12-6.5z" fill="currentColor"/></svg>Assista ao vídeo <span class="dur">2 min 28 s</span></button></p>
+    <dialog class="video-dialogo" id="video" aria-labelledby="videoTitulo">
+      <div class="video-topo"><h2 id="videoTitulo">O Laboratório de Smart Contracts em vídeo</h2><button type="button" class="video-fechar" data-fechar-video>Fechar</button></div>
+      <video controls preload="none" playsinline width="1920" height="1080" poster="https://smart.lexcode.tech/video/laboratorio-capa.jpg">
+        <source src="https://smart.lexcode.tech/video/laboratorio.mp4" type="video/mp4">
+        <a href="https://smart.lexcode.tech/video/laboratorio.mp4">Baixar o vídeo (MP4)</a>
+      </video>
+      <details class="video-transcricao"><summary>Transcrição</summary>
+      <p>Um smart contract é um programa que executa sozinho o que está escrito no código. Se o código nega um direito do consumidor, a rede nega junto. Neste vídeo, você vê como isso acontece e como encontrar o problema antes.</p>
+      <p>Para entender o caminho de uma transação, pense num prédio. No térreo ficam as carteiras. No primeiro andar fica a mempool, a fila da rede. No segundo, os nós validadores executam o contrato. E no terceiro, o resultado vira um bloco, ligado aos anteriores.</p>
+      <p>O consumidor compra um ingresso de duzentos reais. Ele assina a transação com a chave da carteira. Ela espera na fila, os validadores executam a função comprar, e o pagamento entra num bloco. Ninguém precisa aprovar: o código decide.</p>
+      <p>Três dias depois, ele desiste da compra. O Código de Defesa do Consumidor garante sete dias para o arrependimento. Mas o contrato A não tem a função de devolução, e a transação é revertida. No contrato B, revisado, os duzentos reais voltam para a carteira.</p>
+      <p>Essa simulação está no Art. 1º do Laboratório, em smart.lexcode.tech. Clique em Próximo passo e acompanhe os oito passos, com os dois contratos lado a lado. Para rever um momento, escolha o passo no roteiro. No passo cinco, o arrependimento falha em A e funciona em B.</p>
+      <p>Para analisar o seu contrato, abra o Art. 2º, o Revisor. Diga quem pede a análise e clique em Usar o meu contrato. Cole o código e clique em Analisar contrato, ou envie o arquivo .sol: a análise começa sozinha.</p>
+      <p>A análise roda no seu navegador, em segundos. Este contrato tem onze possíveis violações, cinco de risco alto. Cada uma mostra a linha do código, o fundamento no CDC e como corrigir. Quando o problema aparece na simulação, um link leva ao passo do prédio.</p>
+      <p>Os diagramas mostram quem pode fazer o quê e para onde vai o dinheiro. Aqui, nenhuma função devolve valor ao consumidor, e o dono saca o saldo inteiro.</p>
+      <p>Se precisar de mais, peça o parecer completo, escrito por inteligência artificial. Antes de enviar, retire dados pessoais e informações sigilosas. O parecer leva de um a três minutos.</p>
+      <p>Pronto: você sabe onde o contrato pode falhar e como corrigir. O resultado é um ponto de partida e não substitui a análise de um profissional. Laboratório de Smart Contracts, desenvolvido por lexcode.tech.</p>
+      </details>
+    </dialog>
+    <script>
+    (function () {
+      var d = document.getElementById('video'), v = d && d.querySelector('video');
+      var abrir = function () { if (d.showModal) { if (!d.open) d.showModal(); } else { location.href = 'https://smart.lexcode.tech/video/laboratorio.mp4'; } };
+      document.querySelectorAll('[data-abrir-video]').forEach(function (b) { b.addEventListener('click', abrir); });
+      d.querySelector('[data-fechar-video]').addEventListener('click', function () { d.close(); });
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      d.addEventListener('close', function () { v.pause(); if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search); });
+      if (location.hash === '#video') abrir();
+    })();
+    </script>
+    <!-- video:fim -->
     <p class="ponte-intro">Nunca viu um smart contract por dentro? Comece pelo <a href="https://smart.lexcode.tech/">Art. 1º, Como funciona</a>: o prédio mostra uma transação passo a passo.</p>
     <p class="privacidade">A análise automática roda no seu navegador e o código não sai daqui. Só o botão “Pedir parecer completo” envia o código, pelo servidor desta página, ao DeepSeek, um provedor de IA sediado na China. Não envie contratos confidenciais sem autorização do cliente. Veja a <a href="/privacidade">política de privacidade</a>.</p>
   </header>
